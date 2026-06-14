@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Web Calculator</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --calc-bg: #1e293b;
+            --display-bg: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --btn-num: #334155;
+            --btn-num-hover: #475569;
+            --btn-op: #f59e0b;
+            --btn-op-hover: #d97706;
+            --btn-special: #64748b;
+            --btn-special-hover: #475569;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #f1f5f9;
+            --calc-bg: #ffffff;
+            --display-bg: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --btn-num: #e2e8f0;
+            --btn-num-hover: #cbd5e1;
+            --btn-op: #f59e0b;
+            --btn-op-hover: #d97706;
+            --btn-special: #cbd5e1;
+            --btn-special-hover: #94a3b8;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 768px;
+            width: 100%;
+            padding: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .calculator {
+            background-color: var(--calc-bg);
+            padding: 24px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px var(--shadow), 0 10px 10px -5px var(--shadow);
+            width: 340px;
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .theme-toggle:hover {
+            color: var(--text-main);
+        }
+
+        .display {
+            background-color: var(--display-bg);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: right;
+            margin-top: 40px;
+            margin-bottom: 24px;
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            word-break: break-all;
+        }
+
+        .display .previous {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            min-height: 24px;
+        }
+
+        .display .current {
+            color: var(--text-main);
+            font-size: 2.2rem;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 13fr);
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transform: scale(1);
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .num {
+            background-color: var(--btn-num);
+            color: var(--text-main);
+        }
+        .num:hover { background-color: var(--btn-num-hover); }
+
+        .op {
+            background-color: var(--btn-op);
+            color: white;
+        }
+        .op:hover { background-color: var(--btn-op-hover); }
+
+        .spec {
+            background-color: var(--btn-special);
+            color: var(--text-main);
+        }
+        .spec:hover { background-color: var(--btn-special-hover); }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        /* History Panel */
+        .history-panel {
+            background-color: var(--calc-bg);
+            border-radius: 24px;
+            padding: 24px;
+            width: 280px;
+            max-height: 460px;
+            box-shadow: 0 20px 25px -5px var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-panel h3 {
+            color: var(--text-main);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .clear-history {
+            background: none;
+            border: none;
+            color: var(--btn-op);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .history-list {
+            list-style: none;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--btn-num);
+            cursor: pointer;
+            text-align: right;
+        }
+
+        .history-item:hover {
+            opacity: 0.8;
+        }
+
+        .history-expr {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .history-res {
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="calculator">
+        <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">🌓</button>
+        
+        <div class="display">
+            <div class="previous" id="previousDisplay"></div>
+            <div class="current" id="currentDisplay">0</div>
+        </div>
+
+        <div class="buttons">
+            <button class="spec" onclick="clearAll()">AC</button>
+            <button class="spec" onclick="deleteNumber()">DEL</button>
+            <button class="spec" onclick="appendOperator('%')">%</button>
+            <button class="op" onclick="appendOperator('/')">÷</button>
+
+            <button class="num" onclick="appendNumber('7')">7</button>
+            <button class="num" onclick="appendNumber('8')">8</button>
+            <button class="num" onclick="appendNumber('9')">9</button>
+            <button class="op" onclick="appendOperator('*')">×</button>
+
+            <button class="num" onclick="appendNumber('4')">4</button>
+            <button class="num" onclick="appendNumber('5')">5</button>
+            <button class="num" onclick="appendNumber('6')">6</button>
+            <button class="op" onclick="appendOperator('-')">-</button>
+
+            <button class="num" onclick="appendNumber('1')">1</button>
+            <button class="num" onclick="appendNumber('2')">2</button>
+            <button class="num" onclick="appendNumber('3')">3</button>
+            <button class="op" onclick="appendOperator('+')">+</button>
+
+            <button class="num span-2" onclick="appendNumber('0')">0</button>
+            <button class="num" onclick="appendNumber('.')">.</button>
+            <button class="op" onclick="compute()">=</button>
+        </div>
+    </div>
+
+    <div class="history-panel">
+        <h3>
+            <span>History</span>
+            <button class="clear-history" onclick="clearHistory()">Clear</button>
+        </h3>
+        <ul class="history-list" id="historyList">
+            </ul>
+    </div>
+</div>
+
+<script>
+    const currentDisplay = document.getElementById('currentDisplay');
+    const previousDisplay = document.getElementById('previousDisplay');
+    const historyList = document.getElementById('historyList');
+    const themeToggle = document.getElementById('themeToggle');
+
+    let currentOperand = '';
+    let previousOperand = '';
+    let operation = undefined;
+    let shouldResetDisplay = false;
+
+    // Theme Management
+    themeToggle.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        if (currentTheme === 'light') {
+            document.documentElement.removeAttribute('data-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    });
+
+    // Core Logic
+    function appendNumber(number) {
+        if (shouldResetDisplay) {
+            currentOperand = '';
+            shouldResetDisplay = false;
+        }
+        if (number === '.' && currentOperand.includes('.')) return;
+        if (currentOperand === '0' && number !== '.') currentOperand = ''; 
+        currentOperand = currentOperand.toString() + number.toString();
+        updateDisplay();
+    }
+
+    function appendOperator(op) {
+        if (currentOperand === '' && previousOperand === '') return;
+        if (currentOperand === '' && previousOperand !== '') {
+            operation = op;
+            updateDisplay();
+            return;
+        }
+        if (previousOperand !== '') {
+            compute(false); // compute intermediate value quietly
+        }
+        operation = op;
+        previousOperand = currentOperand;
+        currentOperand = '';
+        updateDisplay();
+    }
+
+    function compute(isFinal = true) {
+        let computation;
+        const prev = parseFloat(previousOperand);
+        const current = parseFloat(currentOperand);
+        
+        if (isNaN(prev) || isNaN(current)) return;
+
+        switch (operation) {
+            case '+': computation = prev + current; break;
+            case '-': computation = prev - current; break;
+            case '*': computation = prev * current; break;
+            case '/': 
+                if (current === 0) {
+                    alert("Cannot divide by zero");
+                    clearAll();
+                    return;
+                }
+                computation = prev / current; 
+                break;
+            case '%': computation = prev % current; break;
+            default: return;
+        }
+
+        // Clean up JS precision issues (e.g., 0.1 + 0.2)
+        computation = Math.round(computation * 1e12) / 1e12;
+
+        if (isFinal) {
+            addHistoryItem(`${previousOperand} ${getOpSymbol(operation)} ${currentOperand}`, computation);
+            currentOperand = computation.toString();
+            operation = undefined;
+            previousOperand = '';
+            shouldResetDisplay = true;
+        } else {
+            currentOperand = computation.toString();
+        }
+        updateDisplay();
+    }
+
+    function clearAll() {
+        currentOperand = '0';
+        previousOperand = '';
+        operation = undefined;
+        updateDisplay();
+    }
+
+    function deleteNumber() {
+        if (shouldResetDisplay) return;
+        currentOperand = currentOperand.toString().slice(0, -1);
+        if (currentOperand === '') currentOperand = '0';
+        updateDisplay();
+    }
+
+    function getOpSymbol(op) {
+        if (op === '*') return '×';
+        if (op === '/') return '÷';
+        return op;
+    }
+
+    function updateDisplay() {
+        currentDisplay.innerText = currentOperand || '0';
+        if (operation != null) {
+            previousDisplay.innerText = `${previousOperand} ${getOpSymbol(operation)}`;
+        } else {
+            previousDisplay.innerText = '';
+        }
+    }
+
+    // History Features
+    function addHistoryItem(expression, result) {
+        const li = document.createElement('li');
+        li.classList.add('history-item');
+        li.innerHTML = `
+            <div class="history-expr">${expression} =</div>
+            <div class="history-res">${result}</div>
+        `;
+        li.addEventListener('click', () => {
+            currentOperand = result.toString();
+            shouldResetDisplay = true;
+            updateDisplay();
+        });
+        historyList.prepend(li);
+    }
+
+    function clearHistory() {
+        historyList.innerHTML = '';
+    }
+
+    // Keyboard support
+    window.addEventListener('keydown', e => {
+        if (e.key >= 0 && e.key <= 9 || e.key === '.') appendNumber(e.key);
+        if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/' || e.key === '%') appendOperator(e.key);
+        if (e.key === 'Enter' || e.key === '=') compute();
+        if (e.key === 'Backspace') deleteNumber();
+        if (e.key === 'Escape') clearAll();
+    });
+</script>
+</body>
+</html>

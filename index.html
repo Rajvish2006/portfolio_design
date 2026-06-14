@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raj Vishwakarma | Portfolio</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Reset & Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg-color: #090d16;
+            --card-bg: #131c2e;
+            --card-hover: #1b263f;
+            --text-color: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent-glow: rgba(20, 184, 166, 0.15);
+            --primary-gradient: linear-gradient(135deg, #14b8a6, #0ea5e9);
+            --accent-color: #14b8a6;
+            --shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+            --border: rgba(255, 255, 255, 0.06);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* --- Header / Navbar --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.2rem 10%;
+            background: rgba(9, 13, 22, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            list-style: none;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-left: 2.5rem;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        nav a:hover {
+            color: var(--accent-color);
+        }
+
+        /* Responsive Menu Toggle */
+        .menu-checkbox {
+            display: none;
+        }
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            z-index: 1100;
+        }
+        .menu-toggle span {
+            width: 25px;
+            height: 3px;
+            background-color: var(--text-color);
+            border-radius: 2px;
+            transition: 0.3s ease;
+        }
+
+        /* --- Sections Common --- */
+        section {
+            padding: 9rem 10% 5rem;
+            min-height: 100vh;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.6rem;
+            font-weight: 800;
+            margin-bottom: 4rem;
+            letter-spacing: -1px;
+        }
+
+        .section-title span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Hero Section --- */
+        #home {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4rem;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(20, 184, 166, 0.1);
+            border: 1px solid rgba(20, 184, 166, 0.2);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(20, 184, 166, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            letter-spacing: -1.5px;
+        }
+
+        .hero-content h1 span {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            font-size: 1.15rem;
+            max-width: 550px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2.2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: #090d16;
+            font-weight: 700;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.1);
+            box-shadow: 0 10px 25px rgba(20, 184, 166, 0.3);
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--text-muted);
+            transform: translateY(-3px);
+        }
+
+        .hero-image-container {
+            position: relative;
+        }
+
+        .hero-image {
+            width: 380px;
+            height: 380px;
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            background: var(--primary-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: morphing 10s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 40px rgba(20, 184, 166, 0.25));
+        }
+
+        .hero-image i {
+            font-size: 7rem;
+            color: #090d16;
+        }
+
+        @keyframes morphing {
+            0% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+            25% { border-radius: 58% 42% 75% 25% / 76% 46% 54% 24%; }
+            50% { border-radius: 50% 50% 33% 67% / 55% 27% 73% 45%; }
+            75% { border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%; }
+            100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+        }
+
+        /* --- About Section --- */
+        .about-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, var(--card-bg), rgba(19,28,46,0.4));
+            padding: 3.5rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .about-info {
+            position: relative;
+            z-index: 1;
+        }
+
+        .about-info h3 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            color: #fff;
+        }
+
+        .about-info p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .qualification-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(14, 165, 233, 0.1);
+            color: #38bdf8;
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+        }
+
+        /* --- Skills Section --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .skill-card {
+            background: var(--card-bg);
+            padding: 2.2rem 1rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+        }
+
+        .skill-card i {
+            font-size: 2.8rem;
+            margin-bottom: 1.2rem;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .skill-card p {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+        .skill-card:hover {
+            transform: translateY(-8px);
+            background: var(--card-hover);
+            border-color: rgba(20, 184, 166, 0.3);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--accent-glow);
+        }
+
+        .skill-card:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Modern brand palettes */
+        .html-icon { color: #ea580c; }
+        .css-icon { color: #0284c7; }
+        .js-icon { color: #eab308; }
+        .react-icon { color: #06b6d4; }
+        .bootstrap-icon { color: #7c3aed; }
+        .responsive-icon { color: #a855f7; }
+        .dsa-icon { color: #f43f5e; }
+        .git-icon { color: #ea580c; }
+
+        /* --- Projects Section --- */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .project-cover {
+            height: 220px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .project-cover::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--primary-gradient);
+            opacity: 0;
+            transition: 0.4s ease;
+        }
+
+        .project-cover i {
+            font-size: 4.5rem;
+            color: var(--text-muted);
+            z-index: 1;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .project-info {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .project-info h3 {
+            margin-bottom: 0.75rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .project-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            flex-grow: 1;
+        }
+
+        .project-link {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: 0.2s ease;
+            align-self: flex-start;
+        }
+
+        .project-link i {
+            transition: transform 0.2s ease;
+        }
+
+        /* Hover States for Project Cards */
+        .project-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(20, 184, 166, 0.2);
+            box-shadow: 0 20px 45px -10px rgba(0,0,0,0.8);
+        }
+
+        .project-card:hover .project-cover::after {
+            opacity: 0.15;
+        }
+
+        .project-card:hover .project-cover i {
+            transform: scale(1.1);
+            color: var(--accent-color);
+        }
+
+        .project-card:hover .project-link {
+            color: #38bdf8;
+        }
+
+        .project-card:hover .project-link i {
+            transform: translateX(4px);
+        }
+
+        /* --- Contact Section --- */
+        .contact-container {
+            max-width: 750px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, var(--card-bg), rgba(19,28,46,0.5));
+            padding: 4rem 3rem;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .contact-container > p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 550px;
+            margin: 0 auto 3rem;
+        }
+
+        .contact-methods {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 2.5rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .contact-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+            min-width: 180px;
+        }
+
+        .contact-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            transition: 0.3s;
+        }
+
+        .contact-box i {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .contact-box span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-box a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: 0.2s;
+        }
+
+        .contact-box a:hover {
+            color: var(--accent-color);
+        }
+
+        .contact-box:hover .contact-icon-wrapper {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            transform: translateY(-5px);
+        }
+        .contact-box:hover .contact-icon-wrapper i {
+            color: #090d16;
+        }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 2.5rem;
+            background: #05070c;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 1024px) {
+            header { padding: 1.2rem 5%; }
+            section { padding: 8rem 5% 4rem; }
+        }
+
+        @media (max-width: 768px) {
+            .menu-toggle { display: flex; }
+            
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: #0c1322;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 2.5rem;
+                transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+                border-left: 1px solid var(--border);
+            }
+
+            nav a { margin-left: 0; font-size: 1.2rem; }
+
+            .menu-checkbox:checked ~ .nav-links {
+                right: 0;
+            }
+            .menu-checkbox:checked ~ .menu-toggle span:nth-child(1) {
+                transform: rotate(45deg) translate(6px, 5px);
+            }
+            .menu-checkbox:checked ~ .menu-toggle span:nth-child(2) {
+                opacity: 0;
+            }
+            .menu-checkbox:checked ~ .menu-toggle span:nth-child(3) {
+                transform: rotate(-45deg) translate(6px, -6px);
+            }
+
+            #home { 
+                flex-direction: column-reverse; 
+                text-align: center; 
+                justify-content: center; 
+                gap: 3rem;
+                padding-top: 10rem;
+            }
+            .hero-content h1 { font-size: 2.8rem; }
+            .hero-content p { margin: 0 auto 2.5rem; }
+            .btn-container { justify-content: center; }
+            .hero-image { width: 280px; height: 280px; }
+            .hero-image i { font-size: 5rem; }
+            .about-container { padding: 2rem; }
+            .contact-methods { gap: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header>
+        <div class="logo">Raj.Dev</div>
+        <nav>
+            <input type="checkbox" id="menu-bar" class="menu-checkbox">
+            <label for="menu-bar" class="menu-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </label>
+            <ul class="nav-links">
+                <li><a href="#home" onclick="document.getElementById('menu-bar').checked = false;">Home</a></li>
+                <li><a href="#about" onclick="document.getElementById('menu-bar').checked = false;">About</a></li>
+                <li><a href="#skills" onclick="document.getElementById('menu-bar').checked = false;">Skills</a></li>
+                <li><a href="#projects" onclick="document.getElementById('menu-bar').checked = false;">Projects</a></li>
+                <li><a href="#contact" onclick="document.getElementById('menu-bar').checked = false;">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Home / Hero Section -->
+    <section id="home">
+        <div class="hero-content">
+            <div class="status-badge">
+                <span class="status-dot"></span> Open for Internships & Projects
+            </div>
+            <h1>Hi, I am <span>Raj Vishwakarma</span></h1>
+            <p>A BCA student and aspiring Frontend Developer. I build responsive user interfaces and clean web applications using logical problem-solving frameworks.</p>
+            <div class="btn-container">
+                <a href="#contact" class="btn btn-primary">Let's Connect <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="https://drive.google.com/file/d/1cheqRvty3mGCbdQB_Qir62N1iYT5hNM9/view?usp=sharing" target="_blank" class="btn btn-secondary"><i class="fa-solid fa-arrow-down-to-line"></i> Download CV</a>
+            </div>
+        </div>
+        <div class="hero-image-container">
+            <div class="hero-image">
+                <i class="fa-solid fa-code"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about">
+        <h2 class="section-title">About <span>Me</span></h2>
+        <div class="about-container">
+            <div class="about-info">
+                <h3>Who I am</h3>
+                <p>I am a dedicated Bachelor of Computer Applications (BCA) student with a keen interest in UI/UX architecture and web technologies. I focus on writing semantically clean code, exploring computational logic, and building creative software solutions.</p>
+                <div class="qualification-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> Bachelor of Computer Applications (BCA)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills">
+        <h2 class="section-title">Technical <span>Expertise</span></h2>
+        <div class="skills-grid">
+            <div class="skill-card"><i class="fa-brands fa-html5 html-icon"></i><p>HTML5</p></div>
+            <div class="skill-card"><i class="fa-brands fa-css3-alt css-icon"></i><p>CSS3</p></div>
+            <div class="skill-card"><i class="fa-brands fa-js js-icon"></i><p>JavaScript</p></div>
+            <div class="skill-card"><i class="fa-brands fa-bootstrap bootstrap-icon"></i><p>Bootstrap</p></div>
+            <div class="skill-card"><i class="fa-solid fa-laptop-code responsive-icon"></i><p>Responsive UI</p></div>
+            <div class="skill-card"><i class="fa-brands fa-git-alt git-icon"></i><p>Git / GitHub</p></div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects">
+        <h2 class="section-title">Academic & Frontend <span>Projects</span></h2>
+        <div class="projects-grid">
+            
+            <!-- Project 1 -->
+            <div class="project-card">
+                <div class="project-cover"><i class="fa-solid fa-calculator"></i></div>
+                <div class="project-info">
+                    <h3>Interactive Web Calculator</h3>
+                    <p>Built an interactive mathematical operations engine featuring dark/light mode toggle with fluid input error catching using pure JS algorithms.</p>
+                    <a href="calculator.html" target="_blank" rel="noopener noreferrer" class="project-link">View Live Code <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Project 2 -->
+            <div class="project-card">
+                <div class="project-cover"><i class="fa-solid fa-list-check"></i></div>
+                <div class="project-info">
+                    <h3>Smart Task Manager App</h3>
+                    <p>Designed a functional to-do application utilizing LocalStorage arrays for persistence, state filters, and customized CSS layout elements.</p>
+                    <a href="taskmanager.html" target="_blank" rel="noopener noreferrer" class="project-link">View Live Code <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <!-- Project 3 -->
+            <div class="project-card">
+                <div class="project-cover"><i class="fa-solid fa-cloud-sun"></i></div>
+                <div class="project-info">
+                    <h3>Dynamic Weather Interface</h3>
+                    <p>A structured dashboard application utilizing native asynchronous Fetch calls to open API targets rendering metrics inside custom modern card designs.</p>
+                    <a href="weather.html" target="_blank" rel="noopener noreferrer" class="project-link">View Live Code <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact">
+        <h2 class="section-title">Start a <span>Project</span></h2>
+        <div class="contact-container">
+            <p>I am seeking innovative opportunities, software partnerships, and real-world initiatives. Let's start building your digital solution.</p>
+            
+            <div class="contact-methods">
+                <div class="contact-box">
+                    <div class="contact-icon-wrapper"><i class="fa-solid fa-phone"></i></div>
+                    <span>Phone</span>
+                    <a href="tel:9067348975">+91 9067348975</a>
+                </div>
+                <div class="contact-box">
+                    <div class="contact-icon-wrapper"><i class="fa-solid fa-envelope"></i></div>
+                    <span>Email</span>
+                    <a href="mailto:vraj56630@gmail.com">vraj56630@gmail.com</a>
+                </div>
+            </div>
+
+            <a href="mailto:vraj56630@gmail.com" class="btn btn-primary">Launch Mail Client</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Raj Vishwakarma. Engineered with passion.</p>
+    </footer>
+
+</body>
+</html>

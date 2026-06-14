@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager</title>
+    <style>
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            
+            --priority-high: #ef4444;
+            --priority-medium: #f59e0b;
+            --priority-low: #10b981;
+            
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 24px 16px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Metrics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card span {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Workspace Grid Split */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                grid-template-columns: 320px 1fr;
+            }
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            height: fit-content;
+        }
+
+        .form-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        input[type="text"], select, input[type="date"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        button.btn-primary {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button.btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Controls & Filter Panel */
+        .task-view-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            color: var(--text-muted);
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Task Cards */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            flex-grow: 1;
+        }
+
+        .task-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .task-checkbox:checked::after {
+            content: "✓";
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .task-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+        }
+
+        .badge-high { background: #fee2e2; color: var(--priority-high); }
+        .badge-medium { background: #fef3c7; color: var(--priority-medium); }
+        .badge-low { background: #d1fae5; color: var(--priority-low); }
+
+        .btn-delete {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+        }
+
+        .btn-delete:hover {
+            color: var(--priority-high);
+            background-color: #fee2e2;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <header>
+        <h1>Smart Task Manager</h1>
+    </header>
+
+    <!-- Productivity Metrics Panel -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <p>Total Tasks</p>
+            <span id="statTotal">0</span>
+        </div>
+        <div class="stat-card">
+            <p>Completed</p>
+            <span id="statCompleted">0</span>
+        </div>
+        <div class="stat-card">
+            <p>Completion Rate</p>
+            <span id="statRate">0%</span>
+        </div>
+    </div>
+
+    <!-- Main Workspace Layout -->
+    <div class="main-content">
+        <!-- Add Task Module -->
+        <div class="form-card">
+            <h2>Create New Task</h2>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Name</label>
+                    <input type="text" id="taskTitle" placeholder="e.g., Review project design proposal" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskCategory">Category</label>
+                    <select id="taskCategory">
+                        <option value="Work">💼 Work</option>
+                        <option value="Personal">🏠 Personal</option>
+                        <option value="Finance">💰 Finance</option>
+                        <option value="Health">🌱 Health</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">Priority Tier</label>
+                    <select id="taskPriority">
+                        <option value="low">🟢 Low Priority</option>
+                        <option value="medium" selected>🟡 Medium Priority</option>
+                        <option value="high">🔴 High Priority</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">Due Date</label>
+                    <input type="date" id="taskDeadline">
+                </div>
+                <button type="submit" class="btn-primary">Add Task Component</button>
+            </form>
+        </div>
+
+        <!-- Filter & Task View Module -->
+        <div class="task-view-container">
+            <div class="filter-bar" id="filterBar">
+                <button class="filter-chip active" data-filter="all">All Items</button>
+                <button class="filter-chip" data-filter="pending">Pending</button>
+                <button class="filter-chip" data-filter="completed">Completed</button>
+                <button class="filter-chip" data-filter="high">🔴 High Priority</button>
+            </div>
+
+            <div class="task-list" id="taskList">
+                <!-- Task list generated dynamically by render engine -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // State Infrastructure
+    let tasks = JSON.parse(localStorage.getItem('smart_tasks')) || [
+        { id: 1718384000000, title: 'Explore configuration layout options', category: 'Work', priority: 'medium', deadline: '2026-06-20', completed: false },
+        { id: 1718384100000, title: 'Schedule weekly health run tracker', category: 'Health', priority: 'low', deadline: '2026-06-15', completed: true }
+    ];
+    let currentFilter = 'all';
+
+    // UI Anchor Elements
+    const taskForm = document.getElementById('taskForm');
+    const taskList = document.getElementById('taskList');
+    const filterBar = document.getElementById('filterBar');
+    
+    // Form Input Anchors
+    const inputTitle = document.getElementById('taskTitle');
+    const selectCategory = document.getElementById('taskCategory');
+    const selectPriority = document.getElementById('taskPriority');
+    const inputDeadline = document.getElementById('taskDeadline');
+
+    // Engine Initialization
+    taskForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const newTask = {
+            id: Date.now(),
+            title: inputTitle.value.trim(),
+            category: selectCategory.value,
+            priority: selectPriority.value,
+            deadline: inputDeadline.value || 'No Due Date',
+            completed: false
+        };
+
+        tasks.push(newTask);
+        syncState();
+        taskForm.reset();
+    });
+
+    // Filtering Core Logic
+    filterBar.addEventListener('click', (e) => {
+        if (!e.target.classList.contains('filter-chip')) return;
+        
+        document.querySelectorAll('.filter-chip').forEach(chip => chip.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        currentFilter = e.target.getAttribute('data-filter');
+        renderDashboard();
+    });
+
+    // Business Logic Actions
+    function toggleTaskCompletion(id) {
+        tasks = tasks.map(task => task.id === id ? { ...task, completed: !task.completed } : task);
+        syncState();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(task => task.id !== id);
+        syncState();
+    }
+
+    // State Syncer and Metrics Calculator
+    function syncState() {
+        localStorage.setItem('smart_tasks', JSON.stringify(tasks));
+        renderDashboard();
+    }
+
+    function renderDashboard() {
+        // Calculate Live Application Metrics
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        document.getElementById('statTotal').innerText = total;
+        document.getElementById('statCompleted').innerText = completed;
+        document.getElementById('statRate').innerText = `${rate}%`;
+
+        // Apply Logic Engine Filter Rule
+        let filteredTasks = tasks;
+        if (currentFilter === 'pending') filteredTasks = tasks.filter(t => !t.completed);
+        if (currentFilter === 'completed') filteredTasks = tasks.filter(t => t.completed);
+        if (currentFilter === 'high') filteredTasks = tasks.filter(t => t.priority === 'high');
+
+        // Order Logic: Put pending elements on top, then sort by ID chronologically
+        filteredTasks.sort((a, b) => a.completed - b.completed || b.id - a.id);
+
+        // Build Virtual Node Elements
+        if (filteredTasks.length === 0) {
+            taskList.innerHTML = `<div class="empty-state">No matching task objects found under "${currentFilter}" views.</div>`;
+            return;
+        }
+
+        taskList.innerHTML = filteredTasks.map(task => `
+            <div class="task-item ${task.completed ? 'completed' : ''}">
+                <div class="task-left">
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onclick="toggleTaskCompletion(${task.id})">
+                    <div class="task-details">
+                        <div class="task-title">${escapeHTML(task.title)}</div>
+                        <div class="task-meta">
+                            <span class="badge badge-${task.priority}">${task.priority}</span>
+                            <span>🏷️ ${task.category}</span>
+                            <span>📅 ${task.deadline}</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-delete" onclick="deleteTask(${task.id})" title="Delete task instance">🗑️</button>
+            </div>
+        `).join('');
+    }
+
+    // Utility Security Function to Prevent XSS Injection
+    function escapeHTML(str) {
+        return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    // Initial Execution Call
+    renderDashboard();
+</script>
+</body>
+</html>

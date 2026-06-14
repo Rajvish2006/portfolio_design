@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Weather Interface</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            
+            /* Climate condition custom theme variables */
+            --theme-clear: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            --theme-rain: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+            --theme-snow: linear-gradient(135deg, #475569 0%, #cbd5e1 100%);
+            --theme-clouds: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background 0.8s ease;
+        }
+
+        .weather-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 32px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Search Interface Component */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .search-box input {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            padding: 14px 18px;
+            border-radius: 14px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .search-box button {
+            background: var(--accent);
+            color: #0f172a;
+            border: none;
+            padding: 0 20px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .search-box button:hover {
+            opacity: 0.9;
+        }
+
+        .search-box button:active {
+            transform: scale(0.97);
+        }
+
+        /* Core Weather Info Node Display */
+        .weather-info {
+            text-align: center;
+            display: none; /* Controlled by display state machine */
+        }
+
+        .weather-info.active {
+            display: block;
+        }
+
+        .location-group h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .location-group p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .weather-graphic {
+            font-size: 5rem;
+            line-height: 1;
+            margin-bottom: 12px;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+
+        .temperature-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .condition-text {
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 32px;
+            text-transform: capitalize;
+        }
+
+        /* Secondary Grid Metric Layout */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            border-top: 1px solid var(--glass-border);
+            padding-top: 28px;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 14px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .metric-card label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card span {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        /* Error and Loading Handlers */
+        .message-box {
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text-muted);
+            display: none;
+        }
+
+        .message-box.error {
+            color: #f87171;
+        }
+    </style>
+</head>
+<body>
+
+<div class="weather-container">
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter city name... (e.g., London)" autocomplete="off">
+        <button id="searchBtn">Search</button>
+    </div>
+
+    <div id="messageDisplay" class="message-box">Loading climate node configurations...</div>
+
+    <div id="weatherDashboard" class="weather-info">
+        <div class="location-group">
+            <h2 id="cityName">London, UK</h2>
+            <p id="localTime">System Time Display</p>
+        </div>
+
+        <div class="weather-graphic" id="weatherIcon">☀️</div>
+        <div class="temperature-display" id="tempValue">21°C</div>
+        <div class="condition-text" id="conditionValue">Scattered Clouds</div>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <label>Humidity</label>
+                <span id="humidityValue">64%</span>
+            </div>
+            <div class="metric-card">
+                <label>Wind Velocity</label>
+                <span id="windValue">4.2 m/s</span>
+            </div>
+            <div class="metric-card">
+                <label>Atmosphere</label>
+                <span id="pressureValue">1012 hPa</span>
+            </div>
+            <div class="metric-card">
+                <label>Thermal Index</label>
+                <span id="feelsLikeValue">23°C</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Simulation Engine configuration block.
+     * Note: Production systems switch this block with active API asynchronous fetch handlers:
+     * e.g., fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${KEY}&units=metric`)
+     */
+    const mockWeatherDatabase = {
+        "london": { name: "London, GB", temp: 15, condition: "clouds", desc: "Broken clouds", humidity: 78, wind: 5.4, pressure: 1009, feels: 14 },
+        "new york": { name: "New York, US", temp: 24, condition: "clear", desc: "Clear sky skies", humidity: 45, wind: 3.1, pressure: 1016, feels: 24 },
+        "tokyo": { name: "Tokyo, JP", temp: 19, condition: "rain", desc: "Heavy thunderstorm rain", humidity: 92, wind: 8.2, pressure: 998, feels: 18 },
+        "reykjavik": { name: "Reykjavik, IS", temp: -2, condition: "snow", desc: "Heavy packing snow blizzards", humidity: 85, wind: 11.2, pressure: 1002, feels: -8 },
+        "mumbai": { name: "Mumbai, IN", temp: 32, condition: "clear", desc: "Hazy sunshine conditions", humidity: 70, wind: 2.1, pressure: 1010, feels: 38 }
+    };
+
+    const conditionGraphicsMap = {
+        clear: { icon: "☀️", theme: "var(--theme-clear)" },
+        rain: { icon: "🌧️", theme: "var(--theme-rain)" },
+        snow: { icon: "❄️", theme: "var(--theme-snow)" },
+        clouds: { icon: "☁️", theme: "var(--theme-clouds)" }
+    };
+
+    // DOM Engine Access Pointers
+    const cityInput = document.getElementById('cityInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const weatherDashboard = document.getElementById('weatherDashboard');
+    const messageDisplay = document.getElementById('messageDisplay');
+
+    // Execution Core Logic
+    function fetchWeatherData(targetCity) {
+        const query = targetCity.trim().toLowerCase();
+        if (!query) return;
+
+        // Visual initialization transition
+        weatherDashboard.classList.remove('active');
+        messageDisplay.className = "message-box";
+        messageDisplay.style.display = "block";
+        messageDisplay.innerText = "Querying live atmosphere metrics...";
+
+        // Process network fetch timeline sequence simulations
+        setTimeout(() => {
+            const hitData = mockWeatherDatabase[query];
+
+            if (!hitData) {
+                messageDisplay.className = "message-box error";
+                messageDisplay.innerText = `Location lookup structural error: "${targetCity}" node definition could not be resolved. Please type 'London', 'Tokyo', 'Mumbai', or 'New York'.`;
+                document.body.style.background = "linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)";
+                return;
+            }
+
+            // Bind layout pipeline context values
+            document.getElementById('cityName').innerText = hitData.name;
+            document.getElementById('localTime').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+            document.getElementById('tempValue').innerText = `${Math.round(hitData.temp)}°C`;
+            document.getElementById('conditionValue').innerText = hitData.desc;
+            document.getElementById('humidityValue').innerText = `${hitData.humidity}%`;
+            document.getElementById('windValue').innerText = `${hitData.wind} m/s`;
+            document.getElementById('pressureValue').innerText = `${hitData.pressure} hPa`;
+            document.getElementById('feelsLikeValue').innerText = `${Math.round(hitData.feels)}°C`;
+
+            // Mutate interface graphical properties dynamically
+            const designConfig = conditionGraphicsMap[hitData.condition] || conditionGraphicsMap['clear'];
+            document.getElementById('weatherIcon').innerText = designConfig.icon;
+            document.body.style.background = designConfig.theme;
+
+            // Trigger visual frame state swap
+            messageDisplay.style.display = "none";
+            weatherDashboard.classList.add('active');
+            
+            // Persist valid search data structures
+            localStorage.setItem('cached_weather_query', query);
+        }, 600);
+    }
+
+    // Input Trigger Interceptors
+    searchBtn.addEventListener('click', () => fetchWeatherData(cityInput.value));
+    cityInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') fetchWeatherData(cityInput.value);
+    });
+
+    // Lifecycle Bootsrap Execution
+    window.addEventListener('DOMContentLoaded', () => {
+        const cachedQuery = localStorage.getItem('cached_weather_query') || 'london';
+        cityInput.value = cachedQuery;
+        fetchWeatherData(cachedQuery);
+    });
+</script>
+</body>
+</html>
