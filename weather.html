@@ -310,6 +310,191 @@
         cityInput.value = cachedQuery;
         fetchWeatherData(cachedQuery);
     });
+</scri<script>
+const API_KEY = "91606055b90bc147fa262c140a61fed5";
+
+/* Weather Themes & Icons */
+const conditionGraphicsMap = {
+    clear: {
+        icon: "☀️",
+        theme: "var(--theme-clear)"
+    },
+    rain: {
+        icon: "🌧️",
+        theme: "var(--theme-rain)"
+    },
+    snow: {
+        icon: "❄️",
+        theme: "var(--theme-snow)"
+    },
+    clouds: {
+        icon: "☁️",
+        theme: "var(--theme-clouds)"
+    }
+};
+
+/* DOM Elements */
+const cityInput = document.getElementById('cityInput');
+const searchBtn = document.getElementById('searchBtn');
+const weatherDashboard = document.getElementById('weatherDashboard');
+const messageDisplay = document.getElementById('messageDisplay');
+
+/* Fetch Weather Data */
+async function fetchWeatherData(targetCity) {
+
+    const query = targetCity.trim();
+
+    if (!query) {
+        messageDisplay.style.display = "block";
+        messageDisplay.className = "message-box error";
+        messageDisplay.innerText = "Please enter a city name.";
+        return;
+    }
+
+    weatherDashboard.classList.remove('active');
+
+    messageDisplay.style.display = "block";
+    messageDisplay.className = "message-box";
+    messageDisplay.innerText = "Fetching live weather data...";
+
+    try {
+
+        const response = await fetch(
+            `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(query)}&appid=${API_KEY}&units=metric`
+        );
+
+        const data = await response.json();
+
+        if (data.cod != 200) {
+            throw new Error(data.message);
+        }
+
+        /* City Name */
+        document.getElementById('cityName').innerText =
+            `${data.name}, ${data.sys.country}`;
+
+        /* Time */
+        document.getElementById('localTime').innerText =
+            new Date().toLocaleString();
+
+        /* Temperature */
+        document.getElementById('tempValue').innerText =
+            `${Math.round(data.main.temp)}°C`;
+
+        /* Condition */
+        document.getElementById('conditionValue').innerText =
+            data.weather[0].description;
+
+        /* Metrics */
+        document.getElementById('humidityValue').innerText =
+            `${data.main.humidity}%`;
+
+        document.getElementById('windValue').innerText =
+            `${data.wind.speed} m/s`;
+
+        document.getElementById('pressureValue').innerText =
+            `${data.main.pressure} hPa`;
+
+        document.getElementById('feelsLikeValue').innerText =
+            `${Math.round(data.main.feels_like)}°C`;
+
+        /* Weather Theme */
+        const weatherType = data.weather[0].main.toLowerCase();
+
+        let designConfig = conditionGraphicsMap.clear;
+
+        if (
+            weatherType.includes("rain") ||
+            weatherType.includes("drizzle") ||
+            weatherType.includes("thunderstorm")
+        ) {
+            designConfig = conditionGraphicsMap.rain;
+        }
+        else if (weatherType.includes("snow")) {
+            designConfig = conditionGraphicsMap.snow;
+        }
+        else if (weatherType.includes("cloud")) {
+            designConfig = conditionGraphicsMap.clouds;
+        }
+
+        document.getElementById('weatherIcon').innerText =
+            designConfig.icon;
+
+        document.body.style.background =
+            designConfig.theme;
+
+        /* Show Dashboard */
+        messageDisplay.style.display = "none";
+        weatherDashboard.classList.add('active');
+
+        /* Save Last Search */
+        localStorage.setItem(
+            "cached_weather_query",
+            query.toLowerCase()
+        );
+
+    } catch (error) {
+
+        weatherDashboard.classList.remove('active');
+
+        messageDisplay.style.display = "block";
+        messageDisplay.className = "message-box error";
+
+        messageDisplay.innerText =
+            "City not found or API request failed.";
+    }
+}
+
+/* Search Button */
+searchBtn.addEventListener('click', () => {
+    fetchWeatherData(cityInput.value);
+});
+
+/* Enter Key Search */
+cityInput.addEventListener('keydown', (e) => {
+    if (e.key === "Enter") {
+        fetchWeatherData(cityInput.value);
+    }
+});
+
+/* Auto Load Last Search */
+window.addEventListener('DOMContentLoaded', () => {
+
+    const lastCity =
+        localStorage.getItem('cached_weather_query') || 'Mumbai';
+
+    cityInput.value = lastCity;
+
+    fetchWeatherData(lastCity);
+});
+
+/* Optional: Current Location Weather */
+if (navigator.geolocation) {
+
+    navigator.geolocation.getCurrentPosition(async (position) => {
+
+        try {
+
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            const response = await fetch(
+                `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
+            );
+
+            const data = await response.json();
+
+            if (data.cod == 200) {
+                cityInput.value = data.name;
+                fetchWeatherData(data.name);
+            }
+
+        } catch (e) {
+            console.log("Location access denied.");
+        }
+
+    });
+}
 </script>
 </body>
 </html>
